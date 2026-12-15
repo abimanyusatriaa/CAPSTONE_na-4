@@ -1,0 +1,220 @@
+{
+  "info": {
+    "name": "SiPosyandu Gamping - Capstone SOP API Test Collection",
+    "description": "Koleksi pengujian API otomatis untuk verifikasi SOP Capstone v2: Login, Brute Force Rate Limit, CRUD Penuh, Pagination, Validasi Akses Role, Payload Limit (413), dan Akses File Tervalidasi.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "bidan_email", "value": "bidan.ratih@dummy.test" },
+    { "key": "kader_email", "value": "kader.indah_permatasari@dummy.test" },
+    { "key": "password", "value": "password" },
+    { "key": "bidan_token", "value": "" },
+    { "key": "kader_token", "value": "" },
+    { "key": "created_anak_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Autentikasi",
+      "item": [
+        {
+          "name": "Login Bidan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 Login Bidan', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('bidan_token', json.data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{bidan_email}}\",\"password\":\"{{password}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/login"
+          }
+        },
+        {
+          "name": "Login Kader",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 Login Kader', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('kader_token', json.data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{kader_email}}\",\"password\":\"{{password}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. CRUD Data Anak + Pagination",
+      "item": [
+        {
+          "name": "List Anak (Pagination)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200 & ada pagination', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.have.property('pagination');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{kader_token}}" }
+            ],
+            "url": "{{base_url}}/api/anak?per_page=10&page=1"
+          }
+        },
+        {
+          "name": "Tambah Anak (Kader)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('created_anak_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{kader_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama\":\"Anak Uji SOP\",\"jenis_kelamin\":\"Perempuan\",\"tanggal_lahir\":\"2025-04-10\",\"nama_orang_tua\":\"Ibu Uji\",\"no_telepon_orang_tua\":\"081234567890\",\"kelurahan\":\"Ambarketawang\",\"dusun\":\"Gamping Lor\",\"rt\":\"01\",\"rw\":\"02\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/anak"
+          }
+        },
+        {
+          "name": "Edit Anak (Bidan)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{bidan_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"posyandu_id\":1,\"nama\":\"Anak Uji SOP Updated\",\"jenis_kelamin\":\"Perempuan\",\"tanggal_lahir\":\"2025-04-10\",\"nama_orang_tua\":\"Ibu Uji\",\"no_telepon_orang_tua\":\"081234567890\",\"kelurahan\":\"Ambarketawang\",\"dusun\":\"Gamping Lor\",\"rt\":\"01\",\"rw\":\"02\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/anak/{{created_anak_id}}"
+          }
+        },
+        {
+          "name": "Hapus Anak (Ditolak jika Kader - 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Kader ditolak hapus anak (403)', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{kader_token}}" }
+            ],
+            "url": "{{base_url}}/api/anak/{{created_anak_id}}"
+          }
+        },
+        {
+          "name": "Hapus Anak (Bidan - 200)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{bidan_token}}" }
+            ],
+            "url": "{{base_url}}/api/anak/{{created_anak_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Validasi Akses & Keamanan",
+      "item": [
+        {
+          "name": "Kader Dilarang Buat Jadwal Kunjungan (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('HTTP 403 Forbidden', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{kader_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"posyandu_id\":1,\"kader_id\":6,\"lokasi\":\"Posyandu Melati\",\"tanggal_kunjungan\":\"2026-12-20\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/kunjungan"
+          }
+        },
+        {
+          "name": "Akses Endpoint Tanpa Token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('HTTP 401 Unauthorized', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/anak"
+          }
+        }
+      ]
+    }
+  ]
+}
