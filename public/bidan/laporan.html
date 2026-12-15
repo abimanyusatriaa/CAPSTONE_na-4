@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laporan Bulanan | SiPosyandu Gamping</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    @media print {
+      .sidebar, .topbar, .page-header, .filter-panel, .btn-print, .btn-export, .page-footer { display: none !important; }
+      .app-shell, .main-content, .page-content { margin: 0; padding: 0; background: #fff; width: 100%; }
+      .panel { border: none; box-shadow: none; padding: 0; }
+      body { background: #fff; }
+      .print-header { display: block !important; text-align: center; margin-bottom: 24px; border-bottom: 2px solid #111; padding-bottom: 12px; }
+      .laporan-summary-grid { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 8px !important; margin-bottom: 16px !important; }
+      .summary-card { border: 1px solid #999 !important; padding: 10px !important; box-shadow: none !important; }
+      table { border-collapse: collapse; width: 100%; border: 1px solid #333; }
+      th, td { border: 1px solid #333 !important; padding: 6px 8px; color: #000; font-size: 11px; }
+      th { background: #F1F5F9 !important; }
+    }
+
+    .print-header { display: none; }
+
+    /* Filter Panel */
+    .filter-panel {
+      background: #fff;
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 20px;
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 2fr 2fr 1.3fr 1fr auto;
+      gap: 12px;
+      align-items: flex-end;
+    }
+    @media (max-width: 1024px) {
+      .filter-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .filter-grid { grid-template-columns: 1fr; }
+    }
+
+    .filter-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #64748B;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Select Wrapper with SVG chevron */
+    .select-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .select-wrapper select {
+      width: 100%;
+      height: 38px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 0 32px 0 12px;
+      font-size: 13px;
+      background: #fff;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .select-wrapper select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(14, 139, 112, 0.12);
+    }
+    .select-wrapper .select-chevron {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      color: #6B7280;
+    }
+
+    /* Summary Grid */
+    .laporan-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 1024px) {
+      .laporan-summary-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .laporan-summary-grid { grid-template-columns: 1fr; }
+    }
+
+    .summary-card {
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .summary-card.teal { background: #E8F5F1; border-color: #A7F3D0; }
+    .summary-card.blue { background: #EFF6FF; border-color: #BFDBFE; }
+    .summary-card.green { background: #ECFDF5; border-color: #A7F3D0; }
+    .summary-card.amber { background: #FFFBEB; border-color: #FDE68A; }
+    .summary-card.red { background: #FEF2F2; border-color: #FECACA; }
+
+    .sc-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .summary-card.teal .sc-label { color: var(--primary-dark); }
+    .summary-card.blue .sc-label { color: var(--info); }
+    .summary-card.green .sc-label { color: #047857; }
+    .summary-card.amber .sc-label { color: #B45309; }
+    .summary-card.red .sc-label { color: #B91C1C; }
+
+    .sc-val {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 2px;
+      color: var(--text-primary);
+    }
+    .summary-card.red .sc-val { color: #DC2626; }
+    .summary-card.amber .sc-val { color: #D97706; }
+    .summary-card.green .sc-val { color: #059669; }
+
+    .sc-desc { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
+
+    .child-name { font-weight: 700; color: var(--text-primary); font-size: 13.5px; }
+    .child-nik { font-size: 11.5px; color: var(--text-muted); font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; letter-spacing: 0.3px; margin-top: 2px; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="side-profile">
+      <div class="side-avatar"><span class="side-avatar-letter js-user-initial">B</span></div>
+      <div class="side-profile-info"><b class="js-user-name">Bidan Amira</b><small class="js-user-role">Puskesmas Gamping</small></div>
+    </div>
+    <div class="side-section-label">Menu Utama</div>
+    <nav class="side-nav">
+      <!-- Dynamic sidebar via config.js -->
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" id="logoutButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Keluar</button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle" id="menuButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        <div class="breadcrumb">Laporan / <span>Laporan Bulanan</span></div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-date" id="todayDate"></span>
+        <div class="topbar-avatar js-user-initial">B</div>
+      </div>
+    </header>
+
+    <div class="page-content fade-in">
+      <div class="page-header" style="align-items:center;">
+        <div class="page-header-left">
+          <h1 style="font-size: 24px; font-weight: 800;">Laporan Pelayanan Posyandu</h1>
+          <p style="color:var(--text-muted); font-size:13px; margin-top:4px;">
+            Rekapitulasi berkala tumbuh kembang dan status gizi balita untuk laporan resmi Dinas Kesehatan Kabupaten Sleman.
+          </p>
+        </div>
+        <div class="page-header-actions" style="margin-left: auto; display:flex; gap:10px;">
+          <button class="btn btn-secondary btn-export" id="btnExportCsv">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Ekspor CSV
+          </button>
+          <button class="btn btn-secondary btn-print" onclick="window.print()">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Cetak PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- FILTER PANEL -->
+      <div class="filter-panel">
+        <div class="filter-grid">
+          <!-- 1. Kalurahan -->
+          <div class="form-group" style="margin-bottom:0">
+            <label class="filter-label" for="filterKalurahan">Kalurahan</label>
+            <div class="select-wrapper">
+              <select id="filterKalurahan">
+                <option value="">Semua Kalurahan</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+
+          <!-- 2. Posyandu -->
+          <div class="form-group" style="margin-bottom:0">
+            <label class="filter-label" for="filterPosyandu">Posyandu</label>
+            <div class="select-wrapper">
+              <select id="filterPosyandu">
+                <option value="">Semua Posyandu</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+
+          <!-- 2. Kader -->
+          <div class="form-group" style="margin-bottom:0">
+            <label class="filter-label" for="filterKader">Kader Bertugas</label>
+            <div class="select-wrapper">
+              <select id="filterKader">
+                <option value="">Semua Kader</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+
+          <!-- 3. Bulan -->
+          <div class="form-group" style="margin-bottom:0">
+            <label class="filter-label" for="filterBulan">Bulan</label>
+            <div class="select-wrapper">
+              <select id="filterBulan">
+                <option value="1">Januari</option>
+                <option value="2">Februari</option>
+                <option value="3">Maret</option>
+                <option value="4">April</option>
+                <option value="5">Mei</option>
+                <option value="6">Juni</option>
+                <option value="7">Juli</option>
+                <option value="8">Agustus</option>
+                <option value="9">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Desember</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+
+          <!-- 4. Tahun -->
+          <div class="form-group" style="margin-bottom:0">
+            <label class="filter-label" for="filterTahun">Tahun</label>
+            <div class="select-wrapper">
+              <select id="filterTahun">
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+
+          <div>
+            <button type="button" class="btn btn-secondary" id="btnResetFilter" style="height:38px; padding:0 16px; font-size:12.5px; font-weight:600; background:#fff;" title="Kembalikan ke bulan berjalan">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KARTU RINGKASAN LAPORAN -->
+      <div class="laporan-summary-grid">
+        <div class="summary-card teal">
+          <div class="sc-label">Total Anak Diperiksa</div>
+          <div class="sc-val" id="sumAnakDiperiksa">0</div>
+          <div class="sc-desc">Balita unik mendapat pelayanan</div>
+        </div>
+
+        <div class="summary-card blue">
+          <div class="sc-label">Sesi Posyandu Terlaksana</div>
+          <div class="sc-val" id="sumKunjungan">0</div>
+          <div class="sc-desc">Kegiatan penimbangan pada periode ini</div>
+        </div>
+
+        <div class="summary-card green">
+          <div class="sc-label">Status Gizi Normal</div>
+          <div class="sc-val" id="sumGiziNormal">0</div>
+          <div class="sc-desc">Tumbuh kembang sesuai standar KMS</div>
+        </div>
+
+        <div class="summary-card amber">
+          <div class="sc-label">Perlu Intervensi Gizi</div>
+          <div class="sc-val" id="sumPerluPerhatian">0</div>
+          <div class="sc-desc" id="descPerluPerhatian">Gizi kurang atau gizi buruk</div>
+        </div>
+      </div>
+
+      <!-- PANEL KHUSUS: ANALISIS KASUS GIZI BURUK & FAKTOR RISIKO -->
+      <div class="panel" id="panelAnalisisGiziBuruk" style="margin-bottom: 24px; border: 1px solid var(--border-light); background: #fff; border-radius: var(--radius-lg); overflow:hidden;">
+        <div class="panel-header" style="background:#FAFAFA; border-bottom:1px solid var(--border-light); padding: 14px 20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; width:100%; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:32px; height:32px; border-radius:8px; background:#FEE2E2; color:#DC2626; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div>
+                <h2 style="font-size:14px; font-weight:800; color:var(--text-primary); margin:0;">
+                  Analisis Kasus Gizi Buruk &amp; Faktor Klinis
+                </h2>
+                <p style="font-size:11.5px; color:var(--text-muted); margin:1px 0 0;">
+                  Rincian balita yang membutuhkan tata laksana intervensi khusus dan pelaporan berkala.
+                </p>
+              </div>
+            </div>
+            <div>
+              <span class="badge badge-danger" id="badgeTotalGiziBuruk" style="font-size:11.5px; padding:4px 10px; font-weight:700;">
+                0 Kasus Gizi Buruk
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-body" style="padding:16px 20px;">
+          <!-- Kotak Rincian Bayi vs Balita -->
+          <div id="analisisSummaryBox" style="display:flex; gap:14px; margin-bottom:16px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:200px; background:#FFF5F5; padding:12px 16px; border-radius:10px; border:1px solid #FEE2E2;">
+              <span style="font-size:10.5px; font-weight:800; color:#991B1B; text-transform:uppercase; letter-spacing:0.5px;">Bayi Gizi Buruk (0–11 Bulan)</span>
+              <div style="font-size:22px; font-weight:800; color:#DC2626; margin-top:2px;" id="countBayiBuruk">0 Bayi</div>
+              <small style="font-size:11px; color:var(--text-muted);">Periode ASI eksklusif &amp; MP-ASI dini</small>
+            </div>
+            <div style="flex:1; min-width:200px; background:#FFFBEB; padding:12px 16px; border-radius:10px; border:1px solid #FEF3C7;">
+              <span style="font-size:10.5px; font-weight:800; color:#92400E; text-transform:uppercase; letter-spacing:0.5px;">Balita Gizi Buruk (12–59 Bulan)</span>
+              <div style="font-size:22px; font-weight:800; color:#D97706; margin-top:2px;" id="countBalitaBuruk">0 Balita</div>
+              <small style="font-size:11px; color:var(--text-muted);">Periode asupan makanan keluarga &amp; stimulasi</small>
+            </div>
+          </div>
+
+          <!-- Tabel Rincian Kasus Gizi Buruk & Faktor Penyebab -->
+          <div class="table-wrap" style="border:1px solid var(--border-light); border-radius:8px; overflow:hidden;">
+            <table style="width:100%; font-size:12.5px;">
+              <thead style="background:#F9FAFB;">
+                <tr>
+                  <th style="padding-left:14px; width:40px;">#</th>
+                  <th>NAMA ANAK</th>
+                  <th>KATEGORI USIA</th>
+                  <th>BB / TB</th>
+                  <th style="min-width:260px;">FAKTOR PENYEBAB &amp; CATATAN KLINIS</th>
+                  <th style="min-width:180px;">TINDAK LANJUT</th>
+                  <th style="text-align:center; width:90px; padding-right:14px;">AKSI</th>
+                </tr>
+              </thead>
+              <tbody id="giziBurukAnalysisRows">
+                <tr><td colspan="7" class="empty-state">Memuat analisis kasus gizi buruk...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABEL REKAPITULASI PELAYANAN -->
+      <div class="panel">
+        <!-- Print header (hidden on screen, shown on print) -->
+        <div class="print-header">
+          <h2 style="font-size:18px; font-weight:800; margin:0 0 4px 0;">DINAS KESEHATAN KABUPATEN SLEMAN</h2>
+          <h3 style="font-size:15px; font-weight:700; margin:0 0 6px 0;">PUSKESMAS GAMPING I</h3>
+          <p style="font-size:13px; font-weight:600; margin:0 0 2px 0;">LAPORAN BULANAN PELAYANAN &amp; PEMERIKSAAN POSYANDU</p>
+          <p id="printPeriode" style="font-size:12px; color:#333; margin:0;"></p>
+        </div>
+
+        <div class="panel-body" style="padding:14px 20px; border-bottom:1px solid var(--border-light); display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:240px; max-width:400px;">
+            <input type="text" class="search-input" id="searchReport" placeholder="Cari nama anak, kader, posyandu..." style="width:100%;">
+          </div>
+          <div id="reportCountInfo" style="font-size:12.5px; color:var(--text-muted); font-weight:500;">
+            Menampilkan data pemeriksaan...
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table style="width:100%;">
+            <thead>
+              <tr>
+                <th style="padding-left:20px; width:40px;">#</th>
+                <th>NAMA ANAK</th>
+                <th style="white-space:nowrap;">USIA</th>
+                <th>POSYANDU</th>
+                <th>KADER</th>
+                <th style="text-align:center;">JML PERIKSA</th>
+                <th style="text-align:right;">BB</th>
+                <th style="text-align:right;">TB</th>
+                <th style="text-align:center;">STATUS GIZI</th>
+                <th style="text-align:center;">STATUS VALIDASI</th>
+                <th style="text-align:center; padding-right:20px; width:90px;">AKSI</th>
+              </tr>
+            </thead>
+            <tbody id="reportRows">
+              <tr>
+                <td colspan="11" class="empty-state">Memuat laporan pelayanan posyandu...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer">Puskesmas Gamping I &middot; Sistem Informasi Posyandu &copy; 2026</footer>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/wilayah.js"></script>
+<script src="assets/js/laporan.js"></script>
+</body>
+</html>

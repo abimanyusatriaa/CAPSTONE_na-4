@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\HasilChecklistController;
 use App\Http\Controllers\Api\KaderController;
 use App\Http\Controllers\Api\KaderImportController;
 use App\Http\Controllers\Api\KunjunganController;
+use App\Http\Controllers\Api\LaporanController;
 use App\Http\Controllers\Api\MonitoringController;
 use App\Http\Controllers\Api\PemeriksaanController;
 use App\Http\Controllers\Api\PosyanduController;
@@ -112,6 +113,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('/monitoring/{id}', [MonitoringController::class, 'show']);
     Route::post('/imunisasi/catat', [MonitoringController::class, 'catatImunisasi']);
     Route::post('/imunisasi/tunda', [MonitoringController::class, 'tundaImunisasi']);
+
+    Route::get('/laporan', [LaporanController::class, 'index']);
 
     // Akses file tervalidasi melalui controller (bukan direct URL public)
     Route::get('/files/{folder}/{filename}', [SecureFileController::class, 'show'])
