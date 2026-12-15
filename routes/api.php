@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AnakController;
 use App\Http\Controllers\Api\AnakImportController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DiagnosisController;
 use App\Http\Controllers\Api\HasilChecklistController;
 use App\Http\Controllers\Api\KaderController;
@@ -103,6 +104,9 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::apiResource('diagnosis', DiagnosisController::class);
     Route::apiResource('hasil-checklist', HasilChecklistController::class);
     Route::apiResource('tindak-lanjut', TindakLanjutController::class);
+
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/dashboard/peta', [DashboardController::class, 'peta']);
 
     Route::get('/monitoring', [MonitoringController::class, 'index']);
     Route::get('/monitoring/{id}', [MonitoringController::class, 'show']);

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | SiPosyandu Gamping</title>
+  <meta name="description" content="Dashboard Bidan - Sistem Informasi Posyandu Puskesmas Gamping I">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+  <style>
+    /* Leaflet Marker Styling */
+    .leaflet-custom-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .marker-pin {
+      width: 30px;
+      height: 30px;
+      border-radius: 50% 50% 50% 0;
+      position: absolute;
+      transform: rotate(-45deg);
+      left: 50%;
+      top: 50%;
+      margin: -20px 0 0 -15px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .marker-pin::after {
+      content: '';
+      width: 12px;
+      height: 12px;
+      margin: 8px 0 0 8px;
+      background: #fff;
+      position: absolute;
+      border-radius: 50%;
+    }
+    .marker-pin.green  { background: #059669; }
+    .marker-pin.yellow { background: #D97706; }
+    .marker-pin.red    { background: #DC2626; }
+
+    /* Map popup */
+    .leaflet-popup-content-wrapper {
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+      font-family: inherit;
+      padding: 4px;
+    }
+    .leaflet-popup-content {
+      margin: 12px 14px;
+      line-height: 1.4;
+    }
+    .pos-popup-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary, #111827);
+      margin-bottom: 2px;
+    }
+    .pos-popup-sub {
+      font-size: 11px;
+      color: var(--text-muted, #6B7280);
+      margin-bottom: 8px;
+    }
+    .pos-popup-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+      background: #F9FAFB;
+      padding: 6px 8px;
+      border-radius: 6px;
+      text-align: center;
+    }
+    .pos-stat-col small {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted, #6B7280);
+    }
+    .pos-stat-col b {
+      font-size: 13px;
+    }
+    .pos-popup-metrics {
+      font-size: 11px;
+      color: var(--text-secondary, #374151);
+      margin-bottom: 10px;
+      padding: 4px 0;
+      border-top: 1px dashed var(--border, #E5E7EB);
+    }
+    .pos-popup-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #059669;
+      text-decoration: none;
+      padding: 5px 10px;
+      background: #D1FAE5;
+      border-radius: 4px;
+      transition: background .15s;
+    }
+    .pos-popup-link:hover {
+      background: #A7F3D0;
+    }
+
+    /* Map footer info */
+    .map-meta-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-light, #F3F4F6);
+      flex-wrap: wrap;
+    }
+    .map-summary-counters {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .map-sum-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .map-sum-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .map-sum-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .map-legend-box {
+      font-size: 12px;
+    }
+    .map-legend-title {
+      font-weight: 600;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 6px;
+    }
+    .map-legend-items {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .map-leg-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+    .map-pin-sample {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .map-pin-sample.green  { background: #059669; }
+    .map-pin-sample.yellow { background: #D97706; }
+    .map-pin-sample.red    { background: #DC2626; }
+
+    @media (max-width: 640px) {
+      .map-wrapper { height: 300px !important; }
+      .map-summary-counters { gap: 12px; }
+      .map-meta-footer { flex-direction: column; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Sidebar Overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="side-profile">
+      <div class="side-avatar"><span class="side-avatar-letter js-user-initial">B</span></div>
+      <div class="side-profile-info">
+        <b class="js-user-name">Bidan</b>
+        <small class="js-user-role">Administrator</small>
+      </div>
+    </div>
+    <div class="side-section-label">Menu Utama</div>
+    <nav class="side-nav">
+      <a class="nav-link active" href="dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-link" href="validasi.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Validasi Data
+        <span class="nav-badge" id="navValidasiCount">0</span>
+      </a>
+      <a class="nav-link" href="anak.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Data Anak
+      </a>
+      <a class="nav-link" href="kunjungan.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Data Kunjungan
+      </a>
+      <a class="nav-link" href="kader.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Data Kader
+      </a>
+      <a class="nav-link" href="posyandu.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Unit Posyandu
+      </a>
+      <a class="nav-link" href="monitoring.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Monitoring
+      </a>
+      <a class="nav-link" href="laporan.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Laporan
+      </a>
+      <a class="nav-link" href="tindak-lanjut.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Tindak Lanjut
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" id="logoutButton">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Keluar
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle" id="menuButton">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="breadcrumb">Dashboard / <span>Ringkasan</span></div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-date" id="todayDate"></span>
+        <button class="topbar-icon-btn" title="Notifikasi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notification-dot"></span>
+        </button>
+        <div class="topbar-avatar js-user-initial">B</div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <div class="page-content fade-in">
+      <!-- Page Header -->
+      <div class="page-header">
+        <div class="page-header-left">
+          <div class="eyebrow">RINGKASAN AKTIVITAS</div>
+          <h1 id="welcomeTitle">Dashboard Bidan</h1>
+          <p>Pantau kondisi tumbuh kembang anak dan aktivitas Posyandu di Kecamatan Gamping.</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary" id="refreshButton">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Perbarui Data
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. PETA SEBARAN POSYANDU (BAGIAN ATAS DASHBOARD) -->
+      <div class="panel" style="margin-bottom: 24px;">
+        <div class="panel-header" style="flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2>Peta Sebaran Kondisi Gizi Posyandu</h2>
+            <p>Sebaran kondisi gizi anak dan status pemantauan posyandu di wilayah Kecamatan Gamping.</p>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <span class="badge badge-info" id="badgeTerpetakan">Memuat peta...</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <!-- Map Canvas & Fallback -->
+          <div class="map-wrapper" style="position: relative; height: 380px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border);">
+            <div id="mapLeaflet" style="height: 100%; width: 100%; z-index: 1;"></div>
+            <div class="map-overlay" id="mapEmptyOverlay" style="display: none; position: absolute; inset: 0; background: #F9FAFB; display: flex; align-items: center; justify-content: center; z-index: 10;">
+              <span style="color: var(--text-muted); font-size: 13px;">Peta akan ditampilkan setelah data koordinat tersedia</span>
+            </div>
+          </div>
+
+          <!-- Ringkasan & Legenda di bawah peta -->
+          <div class="map-meta-footer">
+            <div class="map-summary-counters">
+              <div class="map-sum-item">
+                <span class="map-sum-label">Total Anak Dipantau</span>
+                <b class="map-sum-val" id="mapTotalAnak">—</b>
+              </div>
+              <div class="map-sum-item">
+                <span class="map-sum-label" style="color: #065F46;">Gizi Normal</span>
+                <b class="map-sum-val" style="color: #059669;" id="mapTotalNormal">—</b>
+              </div>
+              <div class="map-sum-item">
+                <span class="map-sum-label" style="color: #92400E;">Gizi Kurang</span>
+                <b class="map-sum-val" style="color: #D97706;" id="mapTotalKurang">—</b>
+              </div>
+              <div class="map-sum-item">
+                <span class="map-sum-label" style="color: #991B1B;">Gizi Buruk</span>
+                <b class="map-sum-val" style="color: #DC2626;" id="mapTotalBuruk">—</b>
+              </div>
+            </div>
+
+            <div class="map-legend-box">
+              <span class="map-legend-title">Legenda Status Posyandu:</span>
+              <div class="map-legend-items">
+                <div class="map-leg-item">
+                  <span class="map-pin-sample green"></span>
+                  <span><b>Hijau:</b> Mayoritas Normal</span>
+                </div>
+                <div class="map-leg-item">
+                  <span class="map-pin-sample yellow"></span>
+                  <span><b>Kuning:</b> Gizi Kurang ≥ 20%</span>
+                </div>
+                <div class="map-leg-item">
+                  <span class="map-pin-sample red"></span>
+                  <span><b>Merah:</b> Gizi Buruk (Urgen)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="map-disclaimer" style="font-size: 11px; color: var(--text-muted); margin-top: 10px; font-style: italic;">
+            *) Ambang batas warna: Merah jika gizi buruk ≥ 2 anak atau ≥ 10%; Kuning jika gizi (kurang + buruk) ≥ 20%; selain itu Hijau. Kriteria ini adalah asumsi kerja dan dapat disesuaikan sesuai konfirmasi Bidan.
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. KARTU STATISTIK RINGKASAN -->
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-info">
+            <h3>Total Anak Terdaftar</h3>
+            <div class="stat-value" id="totalAnak">—</div>
+            <div class="stat-desc">Data anak dalam sistem</div>
+          </div>
+          <div class="stat-icon teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <h3>Kader Aktif</h3>
+            <div class="stat-value" id="totalKader">—</div>
+            <div class="stat-desc">Kader terdaftar</div>
+          </div>
+          <div class="stat-icon blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <h3>Kunjungan Terjadwal</h3>
+            <div class="stat-value" id="totalKunjungan">—</div>
+            <div class="stat-desc">Jadwal kunjungan</div>
+          </div>
+          <div class="stat-icon amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <h3>Menunggu Validasi</h3>
+            <div class="stat-value" id="totalValidasi">—</div>
+            <div class="stat-desc">Perlu ditinjau Bidan</div>
+          </div>
+          <div class="stat-icon red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. DASHBOARD GRID: VALIDASI & STATUS GIZI -->
+      <div class="dashboard-grid">
+        <!-- Validasi Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Validasi Data Masuk</h2>
+              <p>Data pemeriksaan terbaru dari Kader.</p>
+            </div>
+            <a href="validasi.html" class="btn btn-sm btn-secondary">Lihat semua →</a>
+          </div>
+          <div class="panel-body" id="validationList">
+            <div class="empty-state">
+              <p>Memuat data...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Rekap Status Tumbuh Kembang</h2>
+              <p>Ringkasan hasil diagnosis anak.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="statusChart" class="chart-container">
+              <div class="chart-bars" id="chartBars"></div>
+              <div class="chart-legend">
+                <div class="chart-legend-item"><div class="chart-legend-dot" style="background:#10B981"></div> Sehat</div>
+                <div class="chart-legend-item"><div class="chart-legend-dot" style="background:#F59E0B"></div> Perlu Perhatian</div>
+                <div class="chart-legend-item"><div class="chart-legend-dot" style="background:#DC3545"></div> Perlu Penanganan</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. KUNJUNGAN TERBARU -->
+      <div class="panel" style="margin-top: 24px;">
+        <div class="panel-header">
+          <div>
+            <h2>Kunjungan Terbaru</h2>
+            <p>Jadwal dan aktivitas Posyandu.</p>
+          </div>
+          <a href="kunjungan.html" class="btn btn-sm btn-secondary">Lihat semua →</a>
+        </div>
+        <div class="panel-body" style="padding:0">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Posyandu</th>
+                  <th>Kader</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="visitRows">
+                <tr><td colspan="4" class="empty-state">Memuat jadwal...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="page-footer">Puskesmas Gamping I · Sistem Informasi Posyandu © 2025</footer>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="assets/js/dashboard.js"></script>
+</body>
+</html>
