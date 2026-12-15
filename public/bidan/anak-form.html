@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formulir Anak | SiPosyandu Gamping</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .form-grid { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
+
+    .form-panel { background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 32px; box-shadow: var(--shadow-xs); margin-bottom: 24px; }
+    .form-section-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 24px; color: var(--primary-dark); }
+
+    .side-widget { background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-xs); margin-bottom: 16px; text-align: center; }
+    .side-widget.dark-teal { background: #0F766E; color: #fff; border-color: #0F766E; text-align: left; }
+
+    .empty-chart { padding: 30px 20px; background: #F9FAFB; border-radius: 8px; border: 1px dashed var(--border); font-size: 12px; color: var(--text-muted); }
+
+    .mock-chart { display: flex; align-items: flex-end; justify-content: space-between; height: 120px; padding: 20px 0 0; margin-top: 16px; border-bottom: 1px solid var(--border); }
+    .bar { width: 14%; background: #99F6E4; border-radius: 4px 4px 0 0; }
+    .bar:nth-child(5) { background: #5EEAD4; }
+    .bar:nth-child(6) { background: #0F766E; }
+
+    .radio-group { display: flex; gap: 16px; align-items: center; height: 40px; }
+    .radio-label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    .mode-edit .only-create { display: none; }
+    .mode-create .only-edit { display: none; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="side-profile">
+      <div class="side-avatar"><span class="side-avatar-letter js-user-initial">B</span></div>
+      <div class="side-profile-info"><b class="js-user-name">Bidan Amira</b><small class="js-user-role">Puskesmas Gamping</small></div>
+    </div>
+    <div class="side-section-label">Menu Utama</div>
+    <nav class="side-nav">
+      <a class="nav-link" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> Dashboard</a>
+      <a class="nav-link active" href="anak.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Data Anak</a>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="breadcrumb" id="pageBreadcrumb">Data Anak / <span>Tambah Data</span></div>
+      </div>
+    </header>
+
+    <div class="page-content fade-in" id="pageWrapper" class="mode-create">
+      <div class="page-header" style="align-items:center; border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:24px;">
+        <div class="page-header-left">
+          <h1 style="font-size: 20px; font-weight: 700;" id="pageTitle">Tambah Data Anak</h1>
+          <p id="pageDesc">Silakan lengkapi formulir di bawah ini untuk mendaftarkan profil anak baru.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <!-- LEFT COLUMN: FORM -->
+        <div class="left-column">
+          <form id="anakForm">
+
+            <div class="form-panel">
+              <div class="form-section-title">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Identitas Anak
+              </div>
+              <div class="form-group">
+                <label>Nama Lengkap Anak <span class="required">*</span></label>
+                <input type="text" id="field_nama" class="form-control" placeholder="Contoh: Muhammad Rizki Pratama" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Jenis Kelamin <span class="required">*</span></label>
+                  <div class="radio-group">
+                    <label class="radio-label"><input type="radio" name="jk" value="Laki-laki" id="jk_l" required> Laki-laki</label>
+                    <label class="radio-label"><input type="radio" name="jk" value="Perempuan" id="jk_p"> Perempuan</label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Tanggal Lahir <span class="required">*</span></label>
+                  <input type="date" id="field_tanggal_lahir" class="form-control" required>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-panel">
+              <div class="form-section-title">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Orang Tua & Alamat
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Nama Orang Tua atau Wali <span class="required">*</span></label>
+                  <input type="text" id="field_nama_orang_tua" class="form-control" placeholder="Contoh: Siti Aminah / Budi Santoso" required>
+                </div>
+                <div class="form-group">
+                  <label>Nomor Telepon Orang Tua <span class="text-muted" style="font-weight:normal; font-size:12px;">(opsional)</span></label>
+                  <input type="text" id="field_no_telepon" class="form-control" placeholder="Contoh: 081234567890">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="field_kalurahan_id">Kalurahan <span class="required">*</span></label>
+                  <select id="field_kalurahan_id" class="form-control" required>
+                    <option value="">Pilih kalurahan</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="field_dusun_id">Dusun <span class="required">*</span></label>
+                  <select id="field_dusun_id" class="form-control" required disabled>
+                    <option value="">Pilih kalurahan terlebih dahulu</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="field_posyandu_id">Posyandu <span class="required">*</span></label>
+                <select id="field_posyandu_id" class="form-control" required disabled>
+                  <option value="">Pilih kalurahan terlebih dahulu</option>
+                </select>
+                <div id="posyanduHint" style="font-size:12px; color:var(--text-muted); margin-top:4px; display:none;"></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>RT <span class="text-muted" style="font-weight:normal; font-size:12px;">(opsional)</span></label>
+                  <input type="text" id="field_rt" class="form-control" placeholder="Contoh: 003">
+                </div>
+                <div class="form-group">
+                  <label>RW <span class="text-muted" style="font-weight:normal; font-size:12px;">(opsional)</span></label>
+                  <input type="text" id="field_rw" class="form-control" placeholder="Contoh: 005">
+                </div>
+              </div>
+
+              <div class="form-actions" style="margin-top:32px; border:none; padding:0; justify-content:flex-end">
+                <button type="button" class="btn btn-secondary" id="btnCancel">Batal</button>
+                <button type="submit" class="btn btn-primary" id="btnSubmit">Simpan Data</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="right-column">
+          <!-- CREATE MODE -->
+          <div class="only-create">
+            <div class="side-widget">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="var(--text-muted)" stroke-width="2" style="margin-bottom:12px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <h3 style="font-size:14px; color:var(--text-primary); margin-bottom:8px">Riwayat Pertumbuhan</h3>
+              <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:16px">Belum ada riwayat tercatat untuk profil baru ini. Data akan muncul setelah pengukuran pertama dilakukan di Posyandu.</p>
+              <div style="padding:10px; background:#F3F4F6; border-radius:6px; font-size:11px; color:#4B5563;">Menunggu Data Input</div>
+            </div>
+            <div class="side-widget" style="text-align:left">
+              <h3 style="font-size:14px; color:var(--text-primary); margin-bottom:12px">Status Kesehatan</h3>
+              <div class="empty-chart" style="text-align:center; margin-bottom:16px">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom:8px"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <br>DATA BARU
+              </div>
+              <div style="font-size:12px; color:var(--text-muted); display:flex; flex-direction:column; gap:8px;">
+                <div><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle; margin-right:4px"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> Imunisasi: <b>-</b></div>
+                <div><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle; margin-right:4px"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> Berat Badan Terakhir: <b>-</b></div>
+                <div><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle; margin-right:4px"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> Tinggi Badan Terakhir: <b>-</b></div>
+              </div>
+            </div>
+            <div class="side-widget dark-teal">
+              <h3 style="font-size:14px; margin-bottom:8px">Petunjuk Pengisian</h3>
+              <p style="font-size:12px; line-height:1.5; color:rgba(255,255,255,0.8); margin-bottom:16px">Pastikan data Nama Lengkap dan Tanggal Lahir sesuai dengan Kartu Keluarga atau KIA untuk memudahkan sinkronisasi data pusat.</p>
+              <a href="#" style="color:#fff; font-size:12px; text-decoration:underline">Lihat Panduan Lengkap</a>
+            </div>
+          </div>
+
+          <!-- EDIT MODE -->
+          <div class="only-edit">
+            <div class="side-widget" style="text-align:left">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+                <h3 style="font-size:14px; color:var(--text-primary); margin:0;">Riwayat Pertumbuhan Terakhir</h3>
+                <span style="font-size:10px; color:var(--text-muted)">Update: 12 Mei 2024</span>
+              </div>
+              <div class="mock-chart">
+                <div class="bar" style="height:20%"></div>
+                <div class="bar" style="height:35%"></div>
+                <div class="bar" style="height:45%"></div>
+                <div class="bar" style="height:55%"></div>
+                <div class="bar" style="height:70%"></div>
+                <div class="bar" style="height:85%"></div>
+              </div>
+              <div style="font-size:10px; text-align:center; color:var(--text-muted); margin-top:8px">Grafik berat badan 6 bulan terakhir</div>
+            </div>
+            <div class="side-widget dark-teal">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px">
+                <div style="width:32px; height:32px; border-radius:50%; border:2px solid #fff; display:flex; align-items:center; justify-content:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <div>
+                  <h3 style="font-size:14px; margin:0">Status Kesehatan</h3>
+                  <div style="font-size:11px; color:rgba(255,255,255,0.7)">Terakhir diperiksa oleh Kader Sari</div>
+                </div>
+              </div>
+              <span class="badge" style="background:#fff; color:#0F766E; font-weight:800; font-size:10px; padding:4px 8px;">SANGAT BAIK</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/wilayah.js"></script>
+<script src="assets/js/anak-form.js"></script>
+</body>
+</html>

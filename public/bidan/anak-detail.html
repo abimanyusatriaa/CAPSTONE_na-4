@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detail Anak | SiPosyandu Gamping</title>
+  <script>
+    // Redirect halaman detail lama ke monitoring-detail yang lengkap
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    window.location.replace(id ? `monitoring-detail.html?id=${id}` : "monitoring.html");
+  </script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .detail-grid { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+
+    .card-panel { background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-xs); margin-bottom: 24px; }
+    .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 20px; color: var(--primary-dark); }
+
+    .profile-header { display: flex; align-items: flex-start; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border-light); margin-bottom: 24px; }
+    .profile-avatar-wrapper { position: relative; }
+    .profile-avatar { width: 100px; height: 100px; border-radius: var(--radius-lg); background: #E5E7EB; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; color: #9CA3AF; overflow: hidden; }
+    .profile-id-badge { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); background: var(--info); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+    .profile-info h1 { font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 16px; margin-top: 0; }
+    .profile-meta-grid { display: flex; gap: 24px; flex-wrap: wrap; }
+    .profile-meta-item { display: flex; flex-direction: column; gap: 4px; }
+    .profile-meta-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .profile-meta-val { font-size: 14px; color: var(--text-primary); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+
+    .info-list { display: flex; flex-direction: column; gap: 16px; }
+    .info-item { display: flex; flex-direction: column; gap: 4px; }
+    .info-item-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .info-item-val { font-size: 14px; color: var(--text-primary); font-weight: 600; }
+
+    .alamat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+
+    .posyandu-badge { background: #F0FAF7; border: 1px solid #A7F3D0; padding: 12px 16px; border-radius: var(--radius); }
+    .posyandu-badge .label { font-size: 10px; font-weight: 800; color: var(--primary); text-transform: uppercase; margin-bottom: 4px; }
+    .posyandu-badge .val { font-size: 14px; font-weight: 700; color: var(--primary-darker); }
+
+    .status-card { background: #0F766E; border-radius: var(--radius-lg); padding: 24px; color: #fff; box-shadow: var(--shadow-sm); }
+    .status-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+    .status-metrics { display: flex; justify-content: space-between; margin-bottom: 24px; }
+    .status-metric { display: flex; flex-direction: column; gap: 4px; }
+    .status-metric-label { font-size: 11px; color: rgba(255,255,255,0.7); font-weight: 600; }
+    .status-metric-val { font-size: 28px; font-weight: 800; line-height: 1; }
+    .status-metric-unit { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.8); }
+
+    .status-gizi-box { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .status-gizi-label { font-size: 13px; font-weight: 600; }
+    .status-gizi-badge { background: var(--success); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 1px; }
+
+    .status-footer { font-size: 11px; color: rgba(255,255,255,0.6); text-align: center; margin-bottom: 16px; }
+
+    .note-box { background: #F9FAFB; border-radius: var(--radius); padding: 16px; font-size: 13px; color: var(--text-secondary); line-height: 1.6; font-style: italic; border-left: 3px solid var(--border); }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="side-profile">
+      <div class="side-avatar"><span class="side-avatar-letter js-user-initial">B</span></div>
+      <div class="side-profile-info"><b class="js-user-name">Bidan Amira</b><small class="js-user-role">Puskesmas Gamping</small></div>
+    </div>
+    <div class="side-section-label">Menu Utama</div>
+    <nav class="side-nav">
+      <a class="nav-link" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> Dashboard</a>
+      <a class="nav-link active" href="anak.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Data Anak</a>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="breadcrumb">Dashboard / Data Anak / <span>Detail Profil</span></div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-date" id="todayDate"></span>
+      </div>
+    </header>
+
+    <div class="page-content fade-in">
+      <div class="page-header" style="align-items:center;">
+        <div class="page-header-left">
+          <h1 style="font-size: 24px; font-weight: 800;">Profil Anak</h1>
+        </div>
+        <div class="page-header-actions" style="margin-left: auto;">
+          <a href="#" class="btn btn-outline-primary" style="background:#fff">Tindak Lanjut</a>
+          <a href="anak.html" class="btn btn-secondary" style="background:#fff">Kembali</a>
+          <a href="#" class="btn btn-primary" id="btnEditAnak"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit Data</a>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <!-- LEFT COLUMN -->
+        <div class="left-column">
+          <div class="card-panel">
+            <div class="profile-header">
+              <div class="profile-avatar-wrapper">
+                <div class="profile-avatar" id="detInitials">?</div>
+                <div class="profile-id-badge" id="detId">ID: 000000</div>
+              </div>
+              <div class="profile-info">
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap;">
+                  <h1 id="detNama" style="margin:0;">Nama Anak</h1>
+                  <span id="detKategoriBadge"></span>
+                </div>
+                <div class="profile-meta-grid">
+                  <div class="profile-meta-item">
+                    <span class="profile-meta-label">ID Registrasi Anak</span>
+                    <span class="profile-meta-val"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <b id="detIdVal" style="letter-spacing:0.5px;">—</b></span>
+                  </div>
+                  <div class="profile-meta-item">
+                    <span class="profile-meta-label">Jenis Kelamin</span>
+                    <span class="profile-meta-val"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--info)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg> <span id="detJk">Laki-laki</span></span>
+                  </div>
+                  <div class="profile-meta-item">
+                    <span class="profile-meta-label">Tanggal Lahir</span>
+                    <span class="profile-meta-val"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--warning)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> <span id="detTglLahir">12 Mei 2022</span></span>
+                  </div>
+                  <div class="profile-meta-item">
+                    <span class="profile-meta-label">Usia Saat Ini</span>
+                    <span class="profile-meta-val"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--success)" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> <span id="detUsia">2 th 4 bln</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Alamat & Lokasi
+            </div>
+            <div class="alamat-grid">
+              <div class="info-item">
+                <span class="info-item-label">Kalurahan</span>
+                <span class="info-item-val" id="detKelurahan">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-item-label">Dusun</span>
+                <span class="info-item-val" id="detDusun">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-item-label">RT</span>
+                <span class="info-item-val" id="detRt">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-item-label">RW</span>
+                <span class="info-item-val" id="detRw">-</span>
+              </div>
+            </div>
+
+            <div class="posyandu-badge">
+              <div class="label">NAMA POSYANDU</div>
+              <div class="val" id="detPosyandu">-</div>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Catatan Tambahan
+            </div>
+            <div class="note-box">
+              "Anak dalam kondisi sehat, imunisasi dasar lengkap. Orang tua aktif berkonsultasi mengenai menu MPASI. Disarankan untuk tetap memantau kenaikan berat badan di bulan berikutnya."
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="right-column">
+          <div class="card-panel">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Identitas Orang Tua
+            </div>
+            <div class="info-list">
+              <div class="info-item">
+                <span class="info-item-label">NAMA ORANG TUA/WALI</span>
+                <span class="info-item-val" id="detOrtu">-</span>
+              </div>
+              <div class="info-item">
+                <span class="info-item-label">NOMOR TELEPON</span>
+                <span class="info-item-val" style="display:flex; align-items:center; gap:8px;">
+                  <span id="detTelp">-</span>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--success)" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-card">
+            <div class="status-title">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Status Pertumbuhan Terakhir
+            </div>
+            <div class="status-metrics">
+              <div class="status-metric">
+                <span class="status-metric-label">Berat Badan</span>
+                <div><span class="status-metric-val" id="detBb">-</span> <span class="status-metric-unit">kg</span></div>
+              </div>
+              <div class="status-metric">
+                <span class="status-metric-label">Tinggi Badan</span>
+                <div><span class="status-metric-val" id="detTb">-</span> <span class="status-metric-unit">cm</span></div>
+              </div>
+            </div>
+
+            <div class="status-gizi-box">
+              <span class="status-gizi-label">Status Gizi</span>
+              <span id="detStatusGiziBadge"></span>
+            </div>
+
+            <div class="status-footer" id="detTglPeriksa">Pemeriksaan terakhir: Belum ada data</div>
+
+            <a href="anak.html" class="btn w-full" style="display:block; text-align:center; background:rgba(255,255,255,0.2); color:#fff; border:none; height:44px; line-height:44px; font-weight:600; text-decoration:none; border-radius:var(--radius);">Kembali ke Daftar Anak</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/anak-detail.js"></script>
+</body>
+</html>

@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\AnakController;
+use App\Http\Controllers\Api\AnakImportController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\MonitoringController;
 use App\Http\Controllers\Api\PosyanduController;
+use App\Http\Controllers\Api\SecureFileController;
 use App\Http\Controllers\Api\WilayahController;
 use Illuminate\Support\Facades\Route;
 
@@ -65,4 +69,20 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::get('/wilayah', [WilayahController::class, 'index']);
 
     Route::apiResource('posyandu', PosyanduController::class);
+
+    // Import routes — must be BEFORE apiResource to avoid {anak} wildcard collision
+    Route::get('/anak/template',         [AnakImportController::class, 'downloadTemplate']);
+    Route::post('/anak/validate-import', [AnakImportController::class, 'validateImport']);
+    Route::post('/anak/import',          [AnakImportController::class, 'import']);
+
+    Route::apiResource('anak', AnakController::class);
+
+    Route::get('/monitoring', [MonitoringController::class, 'index']);
+    Route::get('/monitoring/{id}', [MonitoringController::class, 'show']);
+    Route::post('/imunisasi/catat', [MonitoringController::class, 'catatImunisasi']);
+    Route::post('/imunisasi/tunda', [MonitoringController::class, 'tundaImunisasi']);
+
+    // Akses file tervalidasi melalui controller (bukan direct URL public)
+    Route::get('/files/{folder}/{filename}', [SecureFileController::class, 'show'])
+        ->where(['folder' => 'anak|pemeriksaan', 'filename' => '[A-Za-z0-9._-]+']);
 });
