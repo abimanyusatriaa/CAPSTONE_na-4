@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\AnakController;
 use App\Http\Controllers\Api\AnakImportController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\KaderController;
+use App\Http\Controllers\Api\KaderImportController;
 use App\Http\Controllers\Api\MonitoringController;
 use App\Http\Controllers\Api\PosyanduController;
 use App\Http\Controllers\Api\SecureFileController;
@@ -76,6 +78,15 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::post('/anak/import',          [AnakImportController::class, 'import']);
 
     Route::apiResource('anak', AnakController::class);
+
+    // Import Kader routes — must be BEFORE apiResource to avoid {kader} wildcard collision
+    Route::get('/kader/template',         [KaderImportController::class, 'downloadTemplate']);
+    Route::post('/kader/validate-import', [KaderImportController::class, 'validateImport']);
+    Route::post('/kader/import',          [KaderImportController::class, 'import']);
+
+    Route::post('/kader/{kader}/reset-password', [KaderController::class, 'resetPassword']);
+    Route::post('/kader/{kader}/toggle-status',   [KaderController::class, 'toggleStatus']);
+    Route::apiResource('kader', KaderController::class);
 
     Route::get('/monitoring', [MonitoringController::class, 'index']);
     Route::get('/monitoring/{id}', [MonitoringController::class, 'show']);

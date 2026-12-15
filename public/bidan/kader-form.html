@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formulir Kader | SiPosyandu Gamping</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .form-grid { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+    .form-panel { background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 32px; box-shadow: var(--shadow-xs); }
+    .form-section-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 24px; color: var(--primary-dark); }
+
+    .info-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 24px; }
+    .info-card { padding: 16px; border-radius: var(--radius-lg); font-size: 11px; line-height: 1.5; }
+    .info-card h4 { font-size: 12px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+    .info-card.blue { background: #EFF6FF; color: #1E40AF; }
+    .info-card.blue h4 { color: #1D4ED8; }
+    .info-card.orange { background: #FFF7ED; color: #9A3412; }
+    .info-card.orange h4 { color: #C2410C; }
+    .info-card.teal { background: #F0FAF7; color: var(--primary-darker); }
+    .info-card.teal h4 { color: var(--primary); }
+
+    .side-widget { background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-xs); margin-bottom: 16px; }
+    .side-widget h3 { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 16px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px; }
+
+    .status-alert { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--radius); margin-bottom: 16px; }
+    .status-alert.aktif { background: var(--primary-light); border: 1px solid #A7F3D0; }
+    .status-alert.aktif .status-alert-icon { color: var(--primary); }
+    .status-alert.tidak_aktif { background: #F1F5F9; border: 1px solid #CBD5E1; }
+    .status-alert.tidak_aktif .status-alert-icon { color: #64748B; }
+    .status-alert-text b { display: block; font-size: 13px; }
+    .status-alert.aktif .status-alert-text b { color: var(--primary-dark); }
+    .status-alert.tidak_aktif .status-alert-text b { color: #475569; }
+    .status-alert-text small { color: var(--text-secondary); font-size: 11px; }
+
+    .stat-row { display: flex; justify-content: space-between; font-size: 12px; padding: 8px 0; border-bottom: 1px dashed var(--border-light); }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row .val { font-weight: 700; color: var(--text-primary); }
+
+    /* Hide right column on create mode */
+    .mode-create .right-column { display: none; }
+    .mode-create .form-grid { grid-template-columns: 1fr; }
+    .mode-edit .info-cards { display: none; }
+
+    /* Center the layout in create mode */
+    .mode-create > .page-header,
+    .mode-create > .form-grid {
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .top-profile-badge { display: flex; align-items: center; gap: 16px; background: #fff; padding: 20px; border-radius: var(--radius-lg); border: 1px solid var(--border-light); margin-bottom: 24px; box-shadow: var(--shadow-xs); }
+    .tpb-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; }
+    .tpb-info h2 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .tpb-info p { font-size: 12px; color: var(--text-muted); }
+    .tpb-badges { display: flex; gap: 8px; margin-top: 8px; }
+    .form-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="side-profile">
+      <div class="side-avatar"><span class="side-avatar-letter js-user-initial">B</span></div>
+      <div class="side-profile-info"><b class="js-user-name">Bidan Amira</b><small class="js-user-role">Puskesmas Gamping</small></div>
+    </div>
+    <div class="side-section-label">Menu Utama</div>
+    <nav class="side-nav">
+      <!-- Dynamic sidebar via config.js -->
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle" id="menuButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        <div class="breadcrumb" id="pageBreadcrumb">Kelola Pengguna / <a href="kader.html">Data Kader</a> / <span>Tambah Kader Baru</span></div>
+      </div>
+    </header>
+
+    <div class="page-content fade-in" id="pageWrapper" class="mode-create">
+      <div class="page-header" style="align-items:center; border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:24px;">
+        <div class="page-header-left">
+          <h1 style="font-size: 20px; font-weight: 700;" id="pageTitle">Formulir Pendaftaran Kader</h1>
+          <p id="pageDesc">Lengkapi formulir di bawah ini untuk menambahkan data kader Posyandu baru.</p>
+        </div>
+      </div>
+
+      <!-- EDIT ONLY PROFILE HEADER -->
+      <div class="top-profile-badge" id="editProfileHeader" style="display:none">
+        <div class="tpb-avatar" id="epAvatar">KD</div>
+        <div class="tpb-info">
+          <h2 id="epName">—</h2>
+          <p id="epSub">—</p>
+          <div class="tpb-badges" id="epBadges">
+            <span class="badge badge-success" id="epStatusBadge">Aktif</span>
+            <span class="badge badge-info" id="epPosyanduBadge">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <!-- LEFT COLUMN: FORM -->
+        <div class="left-column">
+          <div class="form-panel">
+            <div class="form-section-title">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Informasi Data Diri & Penugasan
+            </div>
+            <form id="kaderForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="field_name">Nama Lengkap <span class="required" style="color:var(--danger)">*</span></label>
+                  <input type="text" id="field_name" class="form-control" placeholder="Contoh: Siti Rahmawati" required>
+                </div>
+                <div class="form-group">
+                  <label for="field_nik">NIK (16 Digit) <span class="required" style="color:var(--danger)">*</span></label>
+                  <input type="text" id="field_nik" class="form-control" placeholder="Contoh: 3404015508920001" maxlength="16" pattern="[0-9]{16}" inputmode="numeric" required>
+                  <div class="form-hint">Harus terdiri dari 16 digit angka sesuai KTP.</div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="field_email">Alamat Email <span class="required" style="color:var(--danger)">*</span></label>
+                  <input type="email" id="field_email" class="form-control" placeholder="Contoh: siti.rahma@posyandu.id" required>
+                </div>
+                <div class="form-group">
+                  <label for="field_no_telepon">Nomor Telepon / WhatsApp <span class="required" style="color:var(--danger)">*</span></label>
+                  <input type="tel" id="field_no_telepon" class="form-control" placeholder="Contoh: 081234567890" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="field_posyandu_id">Unit Posyandu <span class="required" style="color:var(--danger)">*</span></label>
+                  <select id="field_posyandu_id" class="form-control" required>
+                    <option value="">Pilih Unit Posyandu</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="field_wilayah_kerja">Kalurahan</label>
+                  <input type="text" id="field_wilayah_kerja" class="form-control" placeholder="Otomatis mengikuti posyandu" readonly style="background:#F3F4F6; color:var(--text-secondary); cursor:not-allowed;">
+                  <div class="form-hint">Terisi otomatis mengikuti posyandu yang dipilih.</div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="field_tanggal_bergabung">Tanggal Bergabung <span class="required" style="color:var(--danger)">*</span></label>
+                  <input type="date" id="field_tanggal_bergabung" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label for="field_status_aktif">Status Keaktifan <span class="required" style="color:var(--danger)">*</span></label>
+                  <select id="field_status_aktif" class="form-control" required>
+                    <option value="aktif">Aktif</option>
+                    <option value="tidak_aktif">Tidak Aktif</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group" id="group_password">
+                <label for="field_password" id="label_password">Kata Sandi <span class="required" style="color:var(--danger)">*</span></label>
+                <input type="password" id="field_password" class="form-control" placeholder="Minimal 8 karakter" minlength="8" required>
+                <div class="form-hint" id="hint_password">Kata sandi digunakan kader untuk masuk ke aplikasi. Minimal 8 karakter.</div>
+              </div>
+
+              <div class="form-group">
+                <label for="field_alamat">Alamat Domisili <span class="text-muted" style="font-weight:normal">(opsional)</span></label>
+                <textarea id="field_alamat" class="form-control" rows="2" placeholder="Contoh: RT 03 / RW 02, Mejing Kidul, Ambarketawang"></textarea>
+              </div>
+
+              <div class="form-actions" style="margin-top:32px; border:none; padding:0; display:flex; gap:12px;">
+                <button type="button" class="btn btn-secondary" onclick="window.history.back()">Batal</button>
+                <button type="submit" class="btn btn-primary" id="btnSubmit">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  Simpan Data
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- INFO CARDS (Create Mode) -->
+          <div class="info-cards">
+            <div class="info-card blue">
+              <h4><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg> Akses Kader</h4>
+              Kader yang didaftarkan akan memiliki akses untuk mencatat kunjungan dan penimbangan balita di Posyandu.
+            </div>
+            <div class="info-card orange">
+              <h4><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Validitas NIK</h4>
+              NIK wajib 16 digit angka dan harus unik dalam sistem untuk memastikan pendataan kader akurat.
+            </div>
+            <div class="info-card teal">
+              <h4><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> Kalurahan</h4>
+              Kalurahan terisi otomatis secara hanya-baca mengikuti unit posyandu tempat kader bertugas.
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: WIDGETS (Edit Mode) -->
+        <div class="right-column">
+          <div class="side-widget">
+            <h3>Status Keanggotaan</h3>
+            <div class="status-alert aktif" id="swStatusAlert">
+              <div class="status-alert-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <div class="status-alert-text">
+                <b id="swStatusText">Aktif</b>
+                <small id="swStatusSub">Terdaftar dalam sistem</small>
+              </div>
+            </div>
+            <div class="stat-row">
+              <span style="color:var(--text-secondary)">Kunjungan Bulan Ini</span>
+              <span class="val" id="swKunjunganVal">0 kunjungan</span>
+            </div>
+            <div class="stat-row">
+              <span style="color:var(--text-secondary)">Balita Ditangani</span>
+              <span class="val" id="swBalitaVal">0 balita</span>
+            </div>
+            <div class="stat-row">
+              <span style="color:var(--text-secondary)">Kalurahan</span>
+              <span class="val" id="swWilayahVal">—</span>
+            </div>
+          </div>
+
+          <div class="side-widget">
+            <h3>Pengaturan Akun Kader</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px; line-height:1.5;">
+              Pengaturan akses keamanan dan status keaktifan penugasan kader.
+            </p>
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button type="button" class="btn btn-secondary w-full" id="btnResetPassword" style="justify-content:center;">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Reset Kata Sandi
+              </button>
+
+              <button type="button" class="btn btn-secondary w-full" id="btnToggleStatus" style="justify-content:center;">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                <span id="labelToggleStatus">Nonaktifkan Kader</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/wilayah.js"></script>
+<script src="assets/js/kader-form.js"></script>
+</body>
+</html>
