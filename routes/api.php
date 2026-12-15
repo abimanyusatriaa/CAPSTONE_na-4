@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\MonitoringController;
 use App\Http\Controllers\Api\PemeriksaanController;
 use App\Http\Controllers\Api\PosyanduController;
 use App\Http\Controllers\Api\SecureFileController;
+use App\Http\Controllers\Api\TindakLanjutController;
 use App\Http\Controllers\Api\ValidasiController;
 use App\Http\Controllers\Api\WilayahController;
 use Illuminate\Support\Facades\Route;
@@ -101,6 +102,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::apiResource('validasi', ValidasiController::class);
     Route::apiResource('diagnosis', DiagnosisController::class);
     Route::apiResource('hasil-checklist', HasilChecklistController::class);
+    Route::apiResource('tindak-lanjut', TindakLanjutController::class);
 
     Route::get('/monitoring', [MonitoringController::class, 'index']);
     Route::get('/monitoring/{id}', [MonitoringController::class, 'show']);
