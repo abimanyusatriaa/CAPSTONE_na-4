@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Kunjungan | SiPosyandu Gamping</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .kunjungan-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .kunjungan-stat-box {
+      background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius-lg);
+      padding: 16px 20px; box-shadow: var(--shadow-xs); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kunjungan-stat-box.teal { background: #E8F5F1; border-color: #A7F3D0; }
+    .kunjungan-stat-box.amber { background: #FFFBEB; border-color: #FDE68A; }
+    .kunjungan-stat-box.blue { background: #EFF6FF; border-color: #BFDBFE; }
+    .kunjungan-stat-box.gray { background: #F8FAFC; border-color: #E2E8F0; }
+
+    .ks-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .ks-label { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-muted); }
+    .kunjungan-stat-box.teal .ks-label { color: var(--primary-dark); }
+    .kunjungan-stat-box.amber .ks-label { color: #B45309; }
+    .kunjungan-stat-box.blue .ks-label { color: var(--info); }
+    .kunjungan-stat-box.gray .ks-label { color: #64748B; }
+
+    .ks-val { font-size: 28px; font-weight: 800; color: var(--text-primary); line-height: 1.1; margin-bottom: 4px; }
+    .ks-desc { font-size: 11px; color: var(--text-muted); }
+
+    .data-toolbar-grid {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 16px; background: #fff;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .data-toolbar-grid .filter-group { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+    .data-toolbar-grid .search-input {
+      border: 1px solid var(--border); border-radius: var(--radius); background: #fff; outline: none;
+      height: 36px; padding: 0 14px 0 38px; font-size: 13px; transition: all 0.2s;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: 12px center;
+    }
+    .data-toolbar-grid .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(14, 139, 112, 0.08); }
+
+    .field-error { color: #DC2626; font-size: 11px; margin-top: 4px; display: none; line-height: 1.4; }
+    .field-error.show { display: block; }
+    .form-control.is-invalid { border-color: #DC2626 !important; background-color: #FEF2F2 !important; }
+
+    .badge-legacy-loc {
+      display: inline-flex; align-items: center; gap: 3px; background: #FEF3C7; color: #92400E;
+      font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; margin-left: 4px; vertical-align: middle;
+    }
+
+    .kunjungan-date-badge {
+      display: inline-flex; flex-direction: column; align-items: flex-start;
+    }
+    .kunjungan-date-main { font-weight: 700; color: var(--text-primary); font-size: 13px; }
+    .kunjungan-date-sub { font-size: 11px; color: var(--text-muted); }
+
+    .kunjungan-time-text { font-weight: 600; font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+
+    .text-creator { font-size: 12px; color: var(--text-secondary); }
+    .text-creator-role { font-size: 10px; color: var(--text-muted); display: block; }
+
+    /* Custom Filter Select with Chevron */
+    .filter-select-kunjungan {
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0 32px 0 12px;
+      font-size: 13px;
+      background-color: #fff;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234B5563' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      outline: none;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .filter-select-kunjungan.is-empty {
+      color: #6B7280 !important;
+    }
+    .filter-select-kunjungan:focus,
+    .date-filter-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(14, 139, 112, 0.1);
+    }
+
+    /* Date Range Input (dd/mm/yyyy in muted gray) */
+    .date-filter-input {
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0 10px;
+      font-size: 13px;
+      background-color: #fff;
+      color: #9CA3AF !important;
+      outline: none;
+      transition: border-color .15s ease, color .15s ease;
+    }
+    .date-filter-input::-webkit-datetime-edit-fields-wrapper { color: #9CA3AF; }
+    .date-filter-input::-webkit-datetime-edit-text { color: #D1D5DB; }
+    .date-filter-input::-webkit-datetime-edit-day-field,
+    .date-filter-input::-webkit-datetime-edit-month-field,
+    .date-filter-input::-webkit-datetime-edit-year-field { color: #9CA3AF; }
+
+    .date-filter-input.has-value {
+      color: #111827 !important;
+      font-weight: 500;
+    }
+    .date-filter-input.has-value::-webkit-datetime-edit-fields-wrapper,
+    .date-filter-input.has-value::-webkit-datetime-edit-day-field,
+    .date-filter-input.has-value::-webkit-datetime-edit-month-field,
+    .date-filter-input.has-value::-webkit-datetime-edit-year-field {
+      color: #111827;
+      font-weight: 500;
+    }
+
+    /* Action Card Group Container */
+    .action-card-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 4px 6px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .act-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 0;
+    }
+    .act-btn svg { width: 14px; height: 14px; }
+    .act-btn-edit {
+      background: #fff;
+      border-color: #CBD5E1;
+      color: #0F766E;
+    }
+    .act-btn-edit:hover {
+      background: #E6FFFA;
+      border-color: #0F766E;
+      color: #0D9488;
+      transform: translateY(-1px);
+    }
+    .act-btn-done {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #059669;
+    }
+    .act-btn-done:hover {
+      background: #D1FAE5;
+      border-color: #059669;
+      color: #047857;
+      transform: translateY(-1px);
+    }
+    .act-btn-cancel {
+      background: #FFF1F2;
+      border-color: #FECDD3;
+      color: #E11D48;
+    }
+    .act-btn-cancel:hover {
+      background: #FFE4E6;
+      border-color: #E11D48;
+      color: #BE123C;
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 900px) {
+      .kunjungan-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="side-profile">
+        <div class="side-avatar"><span class="side-avatar-letter js-user-initial">B</span></div>
+        <div class="side-profile-info"><b class="js-user-name">Bidan</b><small class="js-user-role">Puskesmas Gamping</small></div>
+      </div>
+      <div class="side-section-label">Menu Utama</div>
+      <nav class="side-nav">
+        <!-- Dynamic via config.js -->
+      </nav>
+      <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Keluar</button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-toggle" id="menuButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+          <div class="breadcrumb">Data / <span>Data Kunjungan</span></div>
+        </div>
+        <div class="topbar-right">
+          <span class="topbar-date" id="todayDate"></span>
+          <div class="topbar-avatar js-user-initial">B</div>
+        </div>
+      </header>
+
+      <div class="page-content fade-in">
+        <div class="page-header" style="align-items:center;">
+          <div class="page-header-left">
+            <h1 style="font-size: 24px; font-weight: 800;">Jadwal Kunjungan Posyandu</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:4px;">
+              Alur penugasan Bidan ke Kader untuk pelaksanaan pemeriksaan dan penimbangan balita.
+            </p>
+          </div>
+          <div class="page-header-actions" style="margin-left: auto;">
+            <button class="btn btn-secondary" id="refreshButton">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
+            <button class="btn btn-primary" id="addButton" style="display:none;">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Tambah Jadwal Kunjungan
+            </button>
+          </div>
+        </div>
+
+        <!-- STATS CARDS -->
+        <div class="kunjungan-stats">
+          <div class="kunjungan-stat-box teal">
+            <div class="ks-top">
+              <span class="ks-label">Total Jadwal</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="ks-val" id="statTotal">0</div>
+            <div class="ks-desc">Seluruh jadwal kunjungan</div>
+          </div>
+          <div class="kunjungan-stat-box amber">
+            <div class="ks-top">
+              <span class="ks-label">Terjadwal</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="ks-val" id="statTerjadwal">0</div>
+            <div class="ks-desc">Menunggu pelaksanaan</div>
+          </div>
+          <div class="kunjungan-stat-box blue">
+            <div class="ks-top">
+              <span class="ks-label">Selesai</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div class="ks-val" id="statSelesai">0</div>
+            <div class="ks-desc">Pemeriksaan telah dicatat</div>
+          </div>
+          <div class="kunjungan-stat-box gray">
+            <div class="ks-top">
+              <span class="ks-label">Dibatalkan</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            </div>
+            <div class="ks-val" id="statDibatalkan">0</div>
+            <div class="ks-desc">Jadwal tidak terlaksana</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <!-- TOOLBAR & FILTERS -->
+          <div class="data-toolbar-grid">
+            <div style="flex:1; min-width:220px;">
+              <input type="text" class="search-input" id="searchInput" placeholder="Cari posyandu, kader, lokasi, bidan..." style="width:100%;">
+            </div>
+
+            <div class="filter-group">
+              <label for="filterStatus" style="font-weight:600; color:var(--text-secondary);">Status:</label>
+              <select id="filterStatus" class="filter-select-kunjungan is-empty" style="width:auto; min-width:140px;">
+                <option value="" style="color:#6B7280;">Semua Status</option>
+                <option value="terjadwal" style="color:#111827;">Terjadwal</option>
+                <option value="berlangsung" style="color:#111827;">Berlangsung</option>
+                <option value="selesai" style="color:#111827;">Selesai</option>
+                <option value="dibatalkan" style="color:#111827;">Dibatalkan</option>
+              </select>
+            </div>
+
+            <div class="filter-group" id="groupFilterKalurahan">
+              <label for="filterKalurahan" style="font-weight:600; color:var(--text-secondary);">Kalurahan:</label>
+              <select id="filterKalurahan" class="filter-select-kunjungan is-empty" style="width:auto; min-width:155px;">
+                <option value="" style="color:#6B7280;">Semua Kalurahan</option>
+              </select>
+            </div>
+
+            <div class="filter-group" id="groupFilterPosyandu">
+              <label for="filterPosyandu" style="font-weight:600; color:var(--text-secondary);">Posyandu:</label>
+              <select id="filterPosyandu" class="filter-select-kunjungan is-empty" style="width:auto; min-width:160px;">
+                <option value="" style="color:#6B7280;">Semua Posyandu</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="filterTanggalDari" style="font-weight:600; color:var(--text-secondary);">Rentang:</label>
+              <input type="date" id="filterTanggalDari" class="date-filter-input" title="Tanggal Mulai">
+              <span style="color:#6B7280; font-size:12px;">s/d</span>
+              <input type="date" id="filterTanggalSampai" class="date-filter-input" title="Tanggal Selesai">
+            </div>
+
+            <button type="button" class="btn btn-secondary" id="btnResetFilter" style="height:36px; padding:0 12px; font-size:12px;">Reset</button>
+          </div>
+
+          <div class="table-wrap">
+            <table style="width:100%;">
+              <thead>
+                <tr>
+                  <th style="padding-left:24px;">TANGGAL</th>
+                  <th>WAKTU</th>
+                  <th>POSYANDU / LOKASI</th>
+                  <th>KADER BERTUGAS</th>
+                  <th>BIDAN PENANGGUNG JAWAB</th>
+                  <th style="text-align:center;">STATUS</th>
+                  <th style="text-align:center; min-width:120px;">AKSI</th>
+                </tr>
+              </thead>
+              <tbody id="dataRows">
+                <tr>
+                  <td colspan="7" class="empty-state">Memuat data jadwal kunjungan...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <footer class="page-footer">Puskesmas Gamping I · Sistem Informasi Posyandu © 2026</footer>
+    </div>
+  </div>
+
+  <!-- MODAL JADWAL KUNJUNGAN -->
+  <div class="modal-overlay" id="dataModal">
+    <div class="modal-content" style="max-width: 580px;">
+      <div class="modal-header">
+        <h2 id="modalTitle">Tambah Jadwal Kunjungan</h2>
+        <button class="modal-close" id="closeModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+
+      <form id="dataForm" novalidate>
+        <div class="modal-body" style="padding: 24px;">
+          <!-- KADER AKTIF & POSYANDU OTOMATIS -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="field_kader_id">Kader Bertugas <span class="required" style="color:var(--danger)">*</span></label>
+              <select class="form-control" id="field_kader_id" required>
+                <option value="">Pilih Kader Aktif</option>
+              </select>
+              <div class="field-error" id="err_kader_id"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="field_posyandu_display">Unit Posyandu Kader</label>
+              <input type="text" class="form-control" id="field_posyandu_display" placeholder="Otomatis terisi dari kader" readonly style="background:#F1F5F9; cursor:not-allowed; color:#475569;">
+              <input type="hidden" id="field_posyandu_id">
+              <div class="field-error" id="err_posyandu_id"></div>
+            </div>
+          </div>
+
+          <!-- LOKASI POSYANDU DROPDOWN -->
+          <div class="form-group" style="margin-bottom:16px;">
+            <label for="field_lokasi">Lokasi Kunjungan <span class="required" style="color:var(--danger)">*</span></label>
+            <select class="form-control" id="field_lokasi" required>
+              <option value="">Pilih Lokasi dari Daftar Posyandu</option>
+            </select>
+            <small style="font-size:11px; color:var(--text-muted); display:block; margin-top:3px;">
+              Default lokasi sesuai Posyandu kader, namun dapat dialihkan ke Posyandu lain.
+            </small>
+            <div class="field-error" id="err_lokasi"></div>
+          </div>
+
+          <!-- TANGGAL KUNJUNGAN -->
+          <div class="form-group" style="margin-bottom:16px;">
+            <label for="field_tanggal_kunjungan">Tanggal Kunjungan <span class="required" style="color:var(--danger)">*</span></label>
+            <input type="date" class="form-control" id="field_tanggal_kunjungan" required>
+            <div class="field-error" id="err_tanggal_kunjungan"></div>
+          </div>
+
+          <!-- EDIT ONLY: STATUS -->
+          <div class="form-group" id="group_status_edit" style="display:none; margin-bottom:16px;">
+            <label for="field_status">Status Jadwal <span class="required" style="color:var(--danger)">*</span></label>
+            <select class="form-control" id="field_status">
+              <option value="terjadwal">Terjadwal</option>
+              <option value="berlangsung">Berlangsung</option>
+              <option value="selesai">Selesai</option>
+              <option value="dibatalkan">Dibatalkan</option>
+            </select>
+            <div class="field-error" id="err_status"></div>
+          </div>
+
+          <!-- KETERANGAN OPSIONAL -->
+          <div class="form-group">
+            <label for="field_keterangan">Keterangan <span class="text-muted" style="font-weight:normal">(opsional)</span></label>
+            <textarea class="form-control" id="field_keterangan" rows="2" placeholder="Contoh: Penimbangan rutin balita bulan November dan pemberian vitamin A"></textarea>
+            <div class="field-error" id="err_keterangan"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding:16px 24px; display:flex; gap:12px; justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" id="cancelModal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="saveButton">Simpan Jadwal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI PEMBATALAN -->
+  <div class="modal-overlay" id="cancelConfirmModal">
+    <div class="modal-content" style="max-width: 440px; padding: 0; border-radius: 12px; overflow: hidden;">
+      <div class="confirm-dialog" style="padding: 32px; text-align: center;">
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: #FFFBEB; color: #D97706; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 8px; color: var(--text-primary);">Batalkan Jadwal Kunjungan?</h3>
+        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 24px;">
+          Jadwal untuk <b id="cancelModalKader" style="color:var(--text-primary)"></b> pada tanggal <b id="cancelModalTanggal" style="color:var(--text-primary)"></b> akan ditandai <b style="color:#64748B">Dibatalkan</b>. Data jadwal tidak akan dihapus fisik.
+        </p>
+        <div style="display:flex; gap:12px;">
+          <button type="button" class="btn btn-secondary" style="flex:1; height:42px; background:#F3F4F6; color:#4B5563; border-color:#E5E7EB;" id="btnAbortCancel">Kembali</button>
+          <button type="button" class="btn btn-secondary" style="flex:1; height:42px; background:#FFFBEB; color:#B45309; border-color:#FDE68A; font-weight:700;" id="btnDoCancel">Ya, Batalkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/wilayah.js"></script>
+  <script src="assets/js/kunjungan.js"></script>
+</body>
+</html>

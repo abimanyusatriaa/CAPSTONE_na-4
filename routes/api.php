@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AnakImportController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\KaderController;
 use App\Http\Controllers\Api\KaderImportController;
+use App\Http\Controllers\Api\KunjunganController;
 use App\Http\Controllers\Api\MonitoringController;
 use App\Http\Controllers\Api\PosyanduController;
 use App\Http\Controllers\Api\SecureFileController;
@@ -87,6 +88,10 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::post('/kader/{kader}/reset-password', [KaderController::class, 'resetPassword']);
     Route::post('/kader/{kader}/toggle-status',   [KaderController::class, 'toggleStatus']);
     Route::apiResource('kader', KaderController::class);
+
+    Route::post('/kunjungan/{kunjungan}/batalkan',   [KunjunganController::class, 'batalkan']);
+    Route::post('/kunjungan/{kunjungan}/selesaikan', [KunjunganController::class, 'selesaikan']);
+    Route::apiResource('kunjungan', KunjunganController::class);
 
     Route::get('/monitoring', [MonitoringController::class, 'index']);
     Route::get('/monitoring/{id}', [MonitoringController::class, 'show']);
