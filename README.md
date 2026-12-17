@@ -1,4 +1,4 @@
-[PANDUAN_DEVELOPER_SiKumbangMadu.md](https://github.com/user-attachments/files/36489998/PANDUAN_DEVELOPER_SiKumbangMadu.md)
+[PANDUAN_DEVELOPER_SiKumbangMadu.md](https://github.com/user-attachments/files/36490345/PANDUAN_DEVELOPER_SiKumbangMadu_REVISI.md)
 # Panduan Developer SiKumbangMadu
 
 SiKumbangMadu adalah sistem informasi pemantauan tumbuh kembang anak untuk posyandu di wilayah Puskesmas Gamping 1.
@@ -7,9 +7,9 @@ Sistem ini terdiri atas tiga komponen yang saling terhubung:
 
 | Komponen | Pengguna | Teknologi | Lokasi |
 |---|---|---|---|
-| Backend API | Semua peran | Laravel 13, PHP 8.3, Sanctum, MySQL/MariaDB | `backend-web/` |
-| Web Bidan | Bidan | HTML, CSS, JavaScript | `backend-web/public/bidan/` |
-| Aplikasi Kader | Kader | Android, Kotlin, Jetpack Compose, Retrofit | `mobile-kader/` |
+| Backend API | Semua peran | Laravel 13, PHP 8.3, Sanctum, MySQL/MariaDB | `Web-Bidan/` |
+| Web Bidan | Bidan | HTML, CSS, JavaScript | `Web-Bidan/public/bidan/` |
+| Aplikasi Kader | Kader | Android, Kotlin, Jetpack Compose, Retrofit | `Aplikasi-Kader/` |
 
 Alur utamanya: **Kader** mencatat anak dan pemeriksaan melalui aplikasi mobile, sedangkan **Bidan** memvalidasi serta menindaklanjuti data melalui web. Keduanya menggunakan API yang sama.
 
@@ -32,23 +32,23 @@ Alur utamanya: **Kader** mencatat anak dan pemeriksaan melalui aplikasi mobile, 
 ## 1. Struktur repository
 
 ```text
-na-4/
-├── backend-web/
-│   ├── app/Http/Controllers/Api/   # Controller API per fitur
-│   ├── app/Models/                 # Model Laravel
-│   ├── database/migrations/        # Skema database
-│   ├── database/seeders/           # Data contoh
-│   ├── public/bidan/               # File web Bidan
-│   │   ├── login.html
-│   │   ├── dashboard.html
-│   │   └── ...
-│   └── routes/api.php              # Daftar endpoint API
-└── mobile-kader/
-    └── app/src/main/
-        ├── assets/env.properties   # Konfigurasi alamat API
-        └── java/com/example/sikumbangmadu_kader/
-            ├── data/               # Retrofit, repository, dan model respons
-            └── ui/                 # Layar login, dashboard, anak, peta, dan lainnya
+CAPSTONE_na-4/
+├── Web-Bidan/                 # Laravel backend API + Web Bidan
+│   ├── app/
+│   ├── database/
+│   ├── public/bidan/           # HTML, CSS, dan JavaScript Web Bidan
+│   ├── routes/api.php
+│   └── ...
+├── Aplikasi-Kader/             # Proyek Android Kader
+│   ├── app/
+│   │   └── src/main/
+│   │       ├── assets/env.properties
+│   │       └── java/com/example/sikumbangmadu_kader/
+│   │           ├── data/
+│   │           └── ui/
+│   ├── gradle/
+│   └── ...
+└── PANDUAN_DEVELOPER_SiKumbangMadu.md
 ```
 
 ---
@@ -67,7 +67,7 @@ na-4/
 ### Langkah menjalankan
 
 ```bash
-cd backend-web
+cd Web-Bidan
 composer install
 cp .env.example .env
 php artisan key:generate
@@ -120,7 +120,7 @@ Gunakan `php artisan dummy:clean --help` untuk melihat opsi yang tersedia.
 
 ### Langkah menjalankan
 
-1. Buka folder `mobile-kader/` di Android Studio.
+1. Buka folder `Aplikasi-Kader/` di Android Studio.
 2. Tunggu proses sinkronisasi Gradle selesai.
 3. Jalankan backend terlebih dahulu.
 4. Atur alamat API pada `app/src/main/assets/env.properties`:
@@ -163,7 +163,7 @@ Hak akses penting:
 
 ### Web Bidan
 
-Lokasi halaman: `backend-web/public/bidan/`
+Lokasi halaman: `Web-Bidan/public/bidan/`
 
 | Fitur | Halaman | Controller utama |
 |---|---|---|
@@ -212,7 +212,7 @@ Authorization: Bearer <token>
 | GET | `/dashboard`, `/dashboard/peta`, `/monitoring`, `/laporan` | Ringkasan dan laporan |
 | POST | `/imunisasi/catat`, `/imunisasi/tunda` | Pencatatan imunisasi |
 
-Daftar endpoint lengkap tersedia pada `backend-web/routes/api.php`.
+Daftar endpoint lengkap tersedia pada `Web-Bidan/routes/api.php`.
 
 ---
 
@@ -253,46 +253,44 @@ Daftar endpoint lengkap tersedia pada `backend-web/routes/api.php`.
 
 ## 8. Alur kerja Git
 
-Repository GitLab:
+Repository proyek:
 
-```text
-https://student-git.umy.ac.id/capstone-ti/angkatan-2023/na-4
-```
+- GitHub: `https://github.com/abimanyusatriaa/CAPSTONE_na-4`
+- GitLab UMY: `https://student-git.umy.ac.id/capstone-ti/angkatan-2023/na-4`
 
-Repository hanya dapat diakses dari jaringan kampus UMY.
+Kedua remote menggunakan branch `master`. Repository GitLab mungkin hanya dapat diakses melalui jaringan kampus atau koneksi yang diizinkan UMY.
 
-### Aturan branch
+### Aturan kerja Git
 
-- `main` digunakan untuk rilis stabil.
-- Gunakan satu branch untuk satu fitur: `feature/nama-fitur`.
-- Gunakan branch berikut untuk perbaikan: `fix/nama-perbaikan`.
+- Gunakan branch `master` untuk kedua aplikasi dalam repository ini.
+- Kelompokkan commit berdasarkan perubahan besar atau fitur, tidak perlu membuat commit untuk setiap file.
+- Jangan mengubah atau menghapus remote yang sudah terpasang (`origin` untuk GitHub dan `gitlab` untuk GitLab).
 
 ### Sebelum push
 
 1. Jalankan aplikasi dan uji perubahan secara lokal.
-2. Periksa status dan perubahan dengan:
+2. Periksa status dan perubahan:
 
 ```bash
 git status
 git diff
 ```
 
-3. Sinkronkan branch sebelum mengirim perubahan:
+3. Tambahkan file yang relevan dan buat commit:
 
 ```bash
-git pull --rebase origin <nama-branch>
+git add <file-atau-folder>
+git commit -m "deskripsi perubahan"
 ```
 
-4. Tambahkan hanya file yang relevan:
+4. Kirim perubahan ke GitHub dan GitLab:
 
 ```bash
-git add <file>
-git push -u origin <nama-branch>
+git push origin master
+git push gitlab master
 ```
 
-5. Buat Merge Request yang berisi ringkasan, alasan perubahan, dan dampak teknis.
-
-Contoh pesan commit yang jelas: `tambah validasi tanggal lahir`.
+Contoh pesan commit: `feat(kader): improve child monitoring screen`.
 
 ### File yang tidak boleh di-commit
 
