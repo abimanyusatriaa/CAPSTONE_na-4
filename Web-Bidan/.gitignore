@@ -29,3 +29,12 @@ Thumbs.db
 # Local database backups - contains sensitive data
 /storage/backup/
 /database/posyandu.sql
+
+# Local files and generated runtime artifacts
+README.md
+public/bidan/assets/js/monitoring.js
+public/bidan/assets/js/resource.js
+tests/Feature/ExampleTest.php
+tests/Unit/ExampleTest.php
+/storage/framework/views/*.php
+/storage/framework/testing/disks/
